@@ -1,0 +1,25 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同じ請求書をもう一度出すと？</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1000px;color:#172e33;background:#f6f4eb;font:20px/1.55 Meiryo,sans-serif;padding:24px}
+h1{font-size:29px;margin:0 0 16px}main{display:flex;gap:20px}section{padding:20px;flex:1;border-top:6px solid #11665b;background:white}section+section{border-color:#ac541f}
+strong{display:block;font-size:34px;margin:14px 0}p{margin:10px 0}button{font:inherit;background:#154c46;color:white;border:none;padding:10px 16px;cursor:pointer}
+@media(max-width:650px){main{display:block}section{margin:10px 0}strong{font-size:26px}}
+</style>
+<div id="panel">
+<h1 id="title"></h1>
+<main>
+<section>顧客マスタ参照<strong id="live"></strong>今の顧客台帳から読む</section>
+<section>スナップショット保存<strong>青葉商店 御中</strong>発行時に控えた名前を使う</section>
+</main></div>
+<p id="story" aria-live="polite"></p>
+<button onclick="show(0)">4月に発行</button> <button onclick="show(1)">6月に改名</button> <button onclick="show(2)">7月に再発行</button>
+<p>同じ請求書 No.042 の例です。どちらを使うかは経理のルールで決まります。</p>
+<script>
+function show(i){
+ document.getElementById('title').textContent=['4月　青葉商店に請求書を発行','6月　青葉商店が青葉工業に改名','7月　改名後に4月の請求書を再発行'][i]
+ document.getElementById('live').textContent=(i===2?'青葉工業':'青葉商店')+' 御中'
+ document.getElementById('story').textContent=['発行時はどちらも「青葉商店」です。','顧客台帳を変更しました。すでに渡した紙の請求書は変わりません。','再発行する時点で台帳を読むと、前に渡した請求書と宛名が変わります。'][i]
+}
+show(0)
+</script></html>
