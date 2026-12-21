@@ -1,7 +1,16 @@
+import {DatabaseSync} from 'node:sqlite'
 import assert from 'node:assert/strict'
-import {reissue} from './check.mjs'
-const invoice={issuedTo:'青葉商店'}
-for(const name of ['青葉商店','青葉工業']){
-  assert.equal(reissue(invoice,{name}),invoice.issuedTo,'発行時の宛名を再現する')
-}
-console.log('改名前・改名後ともに発行時の宛名で再発行できました')
+import {prepare,read,write} from './check.mjs'
+const db=new DatabaseSync(':memory:')
+try{
+  prepare(db)
+  const a=read(db),b=read(db)
+  assert.equal(write(db,{...a,boxes:12}),true)
+  assert.equal(write(db,{...b,delivery:'午後'}),false,'古い画面から保存したときは false を返す')
+  assert.equal(read(db).boxes,12)
+  assert.equal(read(db).delivery,'午前')
+  assert.equal(write(db,{...read(db),delivery:'午後'}),true)
+  assert.equal(read(db).boxes,12)
+  assert.equal(read(db).delivery,'午後')
+  console.log('古い画面からの更新を検出し、再保存できました')
+}finally{db.close()}

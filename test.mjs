@@ -12,7 +12,7 @@ const $={session:{cwd:async()=>cwd},ui:{ask:async(q,opts)=>{asks++;if(choice===3
 let id=0
 async function turn(expectAsk,fields={}){
  const before=asks
- const result=await handlers['turn.complete']($,{answer:'完了\n【再発行チェック完成】',reason:'answer',turnId:String(++id),...fields},async()=>42)
+ const result=await handlers['turn.complete']($,{answer:'完了\n【上書き防止完成】',reason:'answer',turnId:String(++id),...fields},async()=>42)
  assert.equal(asks-before,Number(expectAsk))
  assert.equal(result,42)
 }
@@ -38,20 +38,34 @@ assert.equal(toast,'')
 lab.mode='miss'
 await turn(false)
 console.log('クイズ OK ｜ 完成・抽選境界・3問・誤答・中断・重複・スキップ・別フォルダ')
-let registered='',calls=[]
-$.command={register:async spec=>{registered=spec.name}}
-$.ui.ask=async (question,{options})=>{calls.push(question);return options[2]}
-await handlers['session.start']($,{},async()=>{})
-assert.equal(registered,'invoice')
-for(const args of ['plain','','']){
- const answer=await handlers['command.run']($,{args})
- assert.match(answer.text,/保留/)
+import {experiment,modes} from './task/experiment.mjs'
+const [none,opt,pess]=modes.map(experiment)
+assert.equal(none.at(-1).db.boxes,10)
+assert.equal(none.at(-1).db.delivery,'午後')
+assert.equal(opt.at(-2).db.delivery,'午前')
+assert.equal(opt.at(-2).b.delivery,'午後')
+assert.equal(pess[1].b,null)
+for(const frames of [opt,pess]){
+ assert.equal(frames.at(-1).db.boxes,12)
+ assert.equal(frames.at(-1).db.delivery,'午後')
 }
-assert.equal(calls.length,3)
-assert.match(calls[0],/補足なし/)
-assert.equal(calls[1],calls[2])
+assert.deepEqual(JSON.parse(readFileSync('task/frames.js','utf8').split('=')[1]),[none,opt,pess])
+let registered='',calls=[],response='まだ決められない',status='pending'
+$.command={register:async spec=>{registered=spec.name}}
+$.fs={read:async()=>status}
+$.ui.ask=async (question,{options})=>{calls.push(question);return options.length===2?options[0]:response}
+await handlers['session.start']($,{},async()=>{})
+assert.equal(registered,'locking')
+const run=async(args='')=>{calls=[];return (await handlers['command.run']($,{args})).text}
+assert.match(await run('plain'),/確定していません/)
+assert.equal(calls.length,1)
+assert.match(await run(),/まだ選ぶ必要/)
+assert.equal(calls.length,1)
+status='ready'
+assert.match(await run(),/保留/)
+assert.equal(calls.length,2)
+for(response of ['楽観的排他制御','悲観的排他制御'])assert.ok((await run()).includes(response))
 cwd+='/other'
-await handlers['command.run']($,{args:''})
-assert.equal(calls.length,3)
-console.log('/invoice OK ｜ 補足なし・繰り返し・保留・別フォルダ')
-
+await run()
+assert.equal(calls.length,0)
+console.log('SQLite 3方式・比較前の保留・確認後の選択・別フォルダ OK')

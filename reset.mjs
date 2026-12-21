@@ -8,9 +8,9 @@ const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim()
 const root=realpathSync(dirname(fileURLToPath(import.meta.url)))
 if(realpathSync('.')!==root || realpathSync(git('rev-parse','--show-toplevel'))!==root)
   throw Error('この教材をクローンしたフォルダの直下で実行してください。')
-const base='refs/tags/practice-start'
+const base='refs/tags/locking-start'
 const targets=['task/check.mjs','task/check.test.mjs']
-const verify='.invoice-practice'
+const verify='task/system.mjs'
 git('cat-file','-e',base+':'+verify)
 if(git('ls-files','-u')) throw Error('先に Git の競合を解消してください。')
 console.log('対象フォルダ：'+root+'\nClaude を /exit で終了してから選んでください。')
@@ -22,7 +22,7 @@ rl.close()
 const full=answer==='2'
 if(!full&&answer!=='1'){console.log('変更しませんでした。');process.exit(0)}
 const paths=full?git('ls-tree','-r','--name-only',base).split('\n'):targets
-const extra=full?['mod','.session']:[]
+const extra=full?['mod','.session']:['.session/review.txt']
 for(const item of [...paths,...extra]){
   let path=root
   for(const part of item.split('/')){

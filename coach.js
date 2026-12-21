@@ -1,92 +1,73 @@
-// 質問を補足する文と、発展課題のクイズ。設定や回答は書き換えない。
+// MOD が質問の上に表示する説明。演習では mod/coach.js のこの部分を変更します。
 const guide = {
-  ask: '社名が変わったら、再発行する請求書の宛名も変えますか？',
-  live: '顧客マスタ参照なら、今の社名です。',
-  saved: 'スナップショットなら、発行時の社名です。',
-  check: '迷ったら保留して経理に確認。'
+  ask:'同じ注文を2人が直すとき、いつ確認しますか？',
+  optimistic:'楽観：2人とも入力し、保存時に確認',
+  pessimistic:'悲観：先に開いた人だけが編集',
+  check:'待つのと入力し直すのは、どちらが困りますか？'
 }
-const bank = [
-  ['技術負債を防ぐために残すものは？','改名後の再発行テスト','初回の画面だけ','改名した後の再発行で違いが出ます。'],
-  ['認知負債を減らすには、宛名の基準をどこに示す？','担当者の記憶だけ','再発行の画面','選ぶときに業務ルールを確認できます。'],
-  ['理解負債を減らそう。発行時の宛名を再現するには？','発行時の名前を保存する','現在の名前だけを見る','後で改名しても過去の名前を参照できます。']
+const here=async $=>(await $.session.cwd()).replaceAll('\\','/')===lab.root.replaceAll('\\','/')
+const choices=['楽観的排他制御','悲観的排他制御','まだ決められない']
+const question='注文編集の排他制御は、どちらで実装しますか？'
+const seen=new Set()
+const bank=[
+ ['技術負債を減らすには何を残す？','2人の上書きを再現するテスト','最初の画面だけ','再発を検出するには2人の保存順も再現します。'],
+ ['認知負債を減らすため、編集中の人をどこに表示する？','担当者の記憶に任せる','注文の編集画面','誰が編集しているかをその場で確認できます。'],
+ ['理解負債を減らそう。なぜ10箱に戻った？','古い画面を丸ごと保存した','配送時間を変えると数量も変わる','鈴木さんの画面に古い数量が残っていたためです。']
 ]
-const seen = new Set()
-const here = async $ => (await $.session.cwd()).replaceAll('\\','/') === lab.root.replaceAll('\\','/')
-export function register(on) {
-  on('session.start',async ($,e,next)=>{
-    if(await here($)) await $.command.register({
-      name:'invoice',description:'請求書の再発行について質問する。plain で補足なし',
-      argumentHint:'[plain]'
-    })
+export function register(on){
+  on('session.start',async($,e,next)=>{
+    if(await here($))await $.command.register({name:'locking',description:'注文の同時編集を体験して排他制御を選ぶ',argumentHint:'[plain]'})
     return next(e)
   })
-  on('command.run',{command:'invoice'},async ($,e)=>{
-    if(!(await here($))) return {text:'演習フォルダの直下で実行してください。'}
+  on('command.run',{command:'locking'},async($,e)=>{
+    if(!(await here($)))return {text:'演習フォルダの直下で実行してください。'}
     const arg=(e.args??'').trim()
-    if(arg && arg!=='plain') return {text:'/invoice または /invoice plain を入力してください。'}
-    try {
-      const question=(arg?'【補足なし】':'')+'請求書の再発行時、宛名の取得方式はどうしますか？'
-      const answer=await $.ui.ask(question,{
-        header:'請求書の宛名',options:['顧客マスタ参照','スナップショット保存','今は決められない']
-      })
-      const message=answer==='顧客マスタ参照'?'現在の台帳の「青葉工業」が宛名になります。':
-        answer==='スナップショット保存'?'発行時の控えがあれば「青葉商店」を再現できます。':
-        '保留しました。経理に必要な宛名を、開発担当に発行時の控えの有無を確認しましょう。'
-      return {text:message+'\n演習のため変更はありません。/invoice で何度でも試せます。'}
-    } catch (error) {
-      return {text:'質問を終了しました。再試行は /invoice 。画面が出ないときは対話モードと MOD の設定を確認してください。'}
-    }
+    if(arg&&arg!=='plain')return {text:'/locking または /locking plain を入力してください。'}
+    try{
+      if(!arg){
+        const review=await $.ui.ask('【比較資料】2人で同じ注文を編集すると、何が起きますか？',{
+          header:'資料を先に確認',options:['3つの結果を確認した','今は保留する']})
+        if(review!=='3つの結果を確認した')return {text:'保留しました。/locking で再開できます。'}
+        const status=await $.fs.read('.session/review.txt')
+        if(status!=='ready')return {text:'まだ選ぶ必要はありません。'+lab.url+'/compare.html で現状・楽観・悲観を最後まで試し、/locking をもう一度実行してください。'}
+      }
+      const answer=await $.ui.ask((arg?'【補足なし】':'')+question,{header:'注文の編集',options:choices})
+      if(arg)return {text:'質問の体験だけで、方式は確定していません。次は /locking で資料を確認してください。'}
+      const text=answer===choices[0]?'楽観的排他制御を選びました。保存できなかったとき、入力を残し、最新の内容と見比べられるようにするか相談しましょう。':
+        answer===choices[1]?'悲観的排他制御を選びました。編集中の人が席を外したとき、いつ誰が解除するか相談しましょう。':
+        '保留しました。営業と配送の担当者に、同時編集の頻度と、待ち時間や再入力で困る場面を聞きましょう。'
+      return {text:text+'\n演習用の回答です。実装や注文データは変更していません。'}
+    }catch{return {text:'回答を中断しました。start.bat で起動した対話画面で /locking を再実行できます。'}}
   })
-  on('ui.render',{component:'AskUserQuestion'},async ($,e,next)=>{
+  on('ui.render',{component:'AskUserQuestion'},async($,e,next)=>{
     const original=await next(e)
-    if(!(await here($)) || e.props.questions.length!==1) return original
+    if(!(await here($))||e.props.questions.length!==1)return original
     const q=e.props.questions[0]
-    const question=q?.question??''
-    if(question.startsWith('【補足なし】')) return original
-    const options=q?.options??[]
-    const labels=options.map(o=>o.label).join(' ')
-    const invoice=/請求書/.test(question)&&/再発行/.test(question)&&/宛名|社名/.test(question)
-      && /マスタ/.test(labels)&&/スナップショット/.test(labels)
-    // 他の業務では、Claude が選択肢の説明に書いた影響と確認先を上に出す。
-    const custom=question.startsWith('【判断相談】')&&options.length===2&&options.every(o=>o.description)
-    if(!invoice&&!custom) return original
+    const text=q?.question||''
+    if(text.startsWith('【補足なし】'))return original
+    const review=text.startsWith('【比較資料】')
+    const labels=(q?.options||[]).map(o=>o.label).join(' ')
+    if(!review&&(!/注文|受注/.test(text)||!/楽観/.test(labels)||!/悲観/.test(labels)))return original
     const {Box,Text,Image,Link}=$.ui.resolve(e)
     const line=s=>Text({children:[s]})
-    const desk=e.surface!=='terminal'
-    let help
-    if(invoice){
-      help=desk ? [
-        line(guide.ask),line(guide.live),line(guide.saved),
-        Image({source:{png:lab.png},columns:68,rows:10,alt:'改名後、現在の社名は青葉工業、発行時の社名は青葉商店'}),
-        line(guide.check),line('発行時の控えが残っているか、開発担当にも確認します。')
-      ] : [line('改名後の再発行、宛名は？'),line('マスタ＝今、保存＝発行時。'),
-        Image({source:{png:lab.png},columns:36,rows:4,alt:'今は青葉工業、発行時は青葉商店'}),
-        line(guide.check),line('開発担当に控えの有無も確認。')]
-      help.push(Text({children:[Link({href:lab.url+'/compare.html',label:'改名を試す'}),'  ',
-        Link({href:lab.url+'/choices.mp4',label:'動画を見る'})]}))
-    }else{
-      help=[line('選ぶと何が変わる？'),...options.map((o,i)=>line((i+1)+'案目：'+(o.description.length>36&&!desk?'選択肢の説明を参照':o.description))),
-        line('判断材料が足りなければ保留できます。')]
-    }
+    const links=Text({children:[Link({href:lab.url+'/compare.html',label:'3つの例を試す'}),'  ',Link({href:lab.url+'/choices.mp4',label:'動画を見る'})]})
+    const help=review?[line('「3つの例を試す」を開き、最後まで進めてください。'),
+      line('配送時間だけを変えたのに、12箱が10箱に戻りました。'),
+      Image({source:{png:lab.png},columns:36,rows:4,alt:'営業は12箱、配送の画面は10箱のまま'}),links]:
+      [line(guide.ask),line(guide.optimistic),line(guide.pessimistic),line(guide.check),links]
     return Box({flexDirection:'column',children:[...help,original]})
   })
-  on('turn.complete',async ($,e,next)=>{
+  on('turn.complete',async($,e,next)=>{
     const result=await next(e)
-    if(e.agentId || e.reason!=='answer' || !e.answer.trimEnd().endsWith('【再発行チェック完成】') ||
-       seen.has(e.turnId) || !(await here($))) return result
+    if(e.agentId||e.reason!=='answer'||!e.answer.trimEnd().endsWith('【上書き防止完成】')||seen.has(e.turnId)||!(await here($)))return result
     seen.add(e.turnId)
-    if(lab.mode==='miss'||(lab.mode==='normal' && Math.random()>=1/3)) return result
+    if(lab.mode==='miss'||(lab.mode==='normal'&&Math.random()>=1/3))return result
     const i=Math.floor(Math.random()*bank.length)
     const [title,a,b,why]=bank[i]
     try {
       const choice=await $.ui.ask(title,[a,b,'今回はパス'])
-      if(choice===a||choice===b){
-        const correct=i===1?b:a
-        $.ui.toast((choice===correct?'正解！ ':'答えは「'+correct+'」。')+why)
-      }
-    } catch { /* 閉じても本来の作業結果を保つ */ }
+      if(choice===a||choice===b)$.ui.toast((choice===(i===1?b:a)?'正解！ ':'答えは「'+(i===1?b:a)+'」。')+why)
+    }catch{}
     return result
   })
 }
-
-

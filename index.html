@@ -1,126 +1,73 @@
-<!doctype html>
-<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AIの質問に、答えられないとき｜Claude MOD 実習</title>
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「楽観？ 悲観？」と聞かれても｜Claude MOD 実習</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f8f6ee;color:#193432;font:17px/1.75 "Yu Gothic UI",Meiryo,sans-serif}
 header{background:#123f39;color:#fffdf5}main,header>div{max-width:940px;margin:auto;padding:26px 30px}
-header b{color:#ffe398}h1,h2,h3{line-height:1.45;margin:8px 0 14px;text-wrap:balance}h1{font-size:clamp(27px,4vw,42px)}h2{font-size:26px;margin-top:32px}h3{font-size:21px}p{margin:8px 0 14px}
-header p{margin:6px 0;font-size:19px}button,summary{font:inherit;cursor:pointer;font-weight:bold}button{padding:9px 15px;border:1px solid #14665d;border-radius:6px;color:#11554b;background:white;margin:4px 4px 4px 0}
-button:hover,button[aria-pressed=true],.primary{background:#145e52;color:white}
-button:focus-visible{outline:3px solid #ce721a}article,details{padding:20px 24px;background:white;border:1px solid #d5dacf;border-radius:10px;margin:14px 0}
-article{border-top:5px solid #145e52}article>b,time{color:#825015;font-weight:bold}a{font-weight:bold;color:#13594d}small{color:#53635f}
-#guide{border-left:5px solid #0c715d;background:#f2faf6;padding:14px 18px;margin:14px 0}
+header b,time{font-weight:bold}header b{color:#ffe398}h1,h2,h3{line-height:1.4;margin:8px 0 14px;text-wrap:balance}h1{font-size:clamp(27px,4vw,40px)}h2{font-size:25px;margin-top:30px}h3{font-size:20px}p{margin:8px 0 14px}
+header p{margin:6px 0;font-size:19px}button,summary{font:inherit;cursor:pointer;font-weight:bold}button{padding:8px 14px;border:1px solid #14665d;border-radius:6px;color:#11554b;background:white;margin:4px 4px 4px 0}
+button:hover,.primary{background:#145e52;color:white}article,details{padding:20px 24px;background:white;border:1px solid #d5dacf;border-radius:10px;margin:14px 0}article{border-top:5px solid #145e52}article>b,time{color:#825015}a{font-weight:bold;color:#13594d}small{color:#53635f}
 .note{background:#fff0cc;padding:12px 18px;margin:16px 0}
 img,video{max-width:100%;display:block}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:#eef1eb;padding:14px 16px;margin:10px 0 2px}
-li{margin:6px 0}hr{border:0;border-top:1px solid #c2cdc6;margin:30px 0}
-@media(max-width:600px){body{font-size:16px}main,header>div,article,details,#guide{padding:15px}h2{font-size:22px}button{max-width:100%}}
+li{margin:6px 0}
+@media(max-width:600px){body{font-size:16px}main,header>div,article,details{padding:15px}button{max-width:100%}}
 </style>
-<header><div><b>14:08〜14:28　チーム実習　／　Claude の MOD を作ろう</b>
-<h1>AI に聞かれても、どっちを選べばいいの？</h1>
-<p>「請求書をもう一度出せるようにして」と頼んだら、Claude からこんな質問が返ってきました。</p></div></header>
-<main>
-<article>
+<header><div><b>20分　チーム実習　／　Claude の MOD を作ろう</b>
+<h1>「楽観ですか、悲観ですか？」と聞かれても</h1>
+<p>「2人で同じ注文を直すと、先に直した内容が消えてしまいます。なんとかしてください」と Claude に頼みました。</p></div></header>
+<main><article>
 <b>Claude からの質問　／　体験用チャット</b>
-<h2 style="margin-top:8px">請求書の再発行時、宛名は顧客マスタを参照しますか？　それともスナップショットを保存しますか？</h2>
-<div id="guide" hidden>
-<h3>取引先が社名を変えたら、古い請求書の宛名も変えますか？</h3>
-<p>4月に「青葉商店」宛てで発行しました。6月に社名が「青葉工業」に変わり、7月に「4月の分をもう一度ください」と連絡が来ました。</p>
-<img src="task/choices.png" alt="顧客マスタ参照は今の青葉工業。スナップショット保存は発行時の青葉商店。">
-<p><b>顧客マスタ</b>は今の取引先の台帳です。再発行のたびに読み直すと、古い請求書にも新しい社名が出ます。</p>
-<p><b>スナップショット</b>は発行したときの控えです。元の宛名を再現できます。すでに発行した分に控えがあるかは、まだ分かりません。</p>
-<a href="task/compare.html" target="_blank">時点を変えて試す ↗</a>　<a href="task/choices.mp4" target="_blank">9秒の動画を見る ↗</a>
-<p class="note"><b>まだ決められないこと</b><br>経理がどちらの宛名を求めているかは、相談文に書かれていません。分からないまま実装を進めず、確認を依頼できます。</p>
-</div>
-<div id="choices"><button data-id="live">顧客マスタ参照</button><button data-id="save">スナップショット保存</button><button data-id="hold">今は決められない</button></div>
-<p id="response" aria-live="polite">今の情報で判断できますか？　どれを押しても実際のデータは変わりません。</p>
-<button class="primary" id="help" aria-expanded="false" aria-controls="guide">MOD で質問の意味を確認する</button>
-<div id="hold" hidden>
-<h3>いったん保留して、確認する</h3>
-<p>Claude に返す文</p>
-<pre>実装は保留してください。経理には「社名が変わった後も、再発行では最初の宛名を使いますか？」と確認します。開発担当には、発行当時の宛名が残っているかを確認したいです。</pre>
-<button id="answer">経理と開発担当からの返事を見る</button>
-<p id="reply" class="note" hidden><b>この演習での回答</b><br>経理「最初にお渡ししたときと同じ宛名にしてください」<br>開発担当「この請求書には、発行時の宛名を保存してあります」<br>この2点が分かったところで、もう一度選んでみましょう。</p>
-</div>
-<button id="reset" hidden>最初の質問に戻る</button>
+<h2 style="margin-top:8px">注文編集の排他制御は、どちらで実装しますか？</h2>
+<div id="choices"><button>楽観的排他制御</button><button>悲観的排他制御</button><button>まだ決められない</button></div>
+<p id="response" aria-live="polite">今の質問だけで、明日から担当者の仕事がどう変わるか説明できますか？</p>
+<a href="task/compare.html" target="_blank">ブラウザだけで3つのケースを試す ↗</a>　<a href="task/choices.mp4" target="_blank">動画で見る（48秒）↗</a>
 </article>
-<p><time>14:08〜14:11</time>　最初に行き詰まったのは、用語の意味ですか？　システムの仕組みですか？　それとも、会社のルールですか？　隣の人と一つずつ挙げてみましょう。</p>
-<hr>
-<h2>14:11　Claude の質問に、判断材料を添える</h2>
-<p>MOD は Claude に機能を追加するプログラムです。今日は、質問の選択肢の上に「自分の仕事にどんな影響があるか」を出す機能を作ります。元の選択肢と回答の送信は Claude に任せます。</p>
-<p class="note"><b>ゴール</b>　システムを知らない人が、選ぶと何が変わるかを自分の言葉で説明できる。情報が足りなければ、誰に何を聞けば先に進めるかが分かる。</p>
-<h3>1　質問を再現する</h3>
-<p>Git、Node.js、ログイン済みの Claude Code CLI を使います。初回は PowerShell で保存先を開き、次の3行を実行してください。クローン済みなら、そのフォルダの <b>start.bat</b> をダブルクリックします。</p>
+<p><time>最初の3分</time>　専門用語を知らなくても、自分の職場で困ることなら答えられます。まず「どんな場面を見せてもらえば決められるか」をチームで話しましょう。</p>
+<h2>次の10分　MOD を使って、回答する前に体験する</h2>
+<p>営業の佐藤さんは注文を10箱から12箱に直します。配送担当の鈴木さんは同じ注文を開き、配送時間だけを午後に変えます。最終的に「12箱・午後」になるでしょうか？</p>
+<details><summary>初回の準備　チームで1台</summary>
+<p>Git、Node.js 24、ログイン済みの Claude Code CLI を使います。PowerShell で保存先を開いて実行してください。</p>
 <pre>git clone https://github.com/rmahara/20261223-mod-practice.git
 Set-Location 20261223-mod-practice
 .\start.bat</pre>
-<p>起動した Claude の入力欄で、最初は補足のない質問を出します。</p>
-<pre>/invoice plain</pre>
-<p>「今は決められない」を選びます。続いて次を入力すると、同じ質問の上に判断材料が出ます。AI の返答を待たずに何度でも同じ質問を試せます。</p>
-<pre id="question">/invoice</pre>
-<h3>2　チームの言葉で、MOD の説明を作る</h3>
-<p>「分からなかったこと」を1つ選びます。例えば「経理への聞き方が分からない」なら、次の依頼を送ってください。</p>
-<pre>このフォルダの mod/coach.js にある質問補助 MOD を改造してください。請求書のシステムを初めて使う人が対象です。
-いま「迷ったら保留して経理に確認」とだけ出ています。経理にそのまま聞ける短い質問に変えてください。改名後に再発行する場合の話だと分かるようにしてください。
-選択肢の上に、今の台帳と発行当時の控えの違い、確認文、画像と HTML・動画のリンクを残します。ターミナルでも読める長さにしてください。判断を代行したり、自動で回答したりしないでください。
-編集は mod/coach.js だけ。設定変更やインストールは不要です。変更前後の文を見せてください。</pre>
-<p>確認文を声に出して読みます。変更を確認し、Claude で <code>/exit</code> と入力します。</p>
-<h3>3　MOD を読み込んで、同じことを聞く</h3>
-<p>もう一度 start.bat を開きます。PowerShell なら次のコマンドでも起動できます。</p>
-<pre>node start.mjs</pre>
-<p>起動した Claude に、手順1と同じ依頼をもう一度送ります。</p>
-<button id="again">手順1の依頼をコピー</button>
-<p>画像とリンクが選択肢の上に出たら、経理への確認文を見てください。保留する場合は「今は決められない」を選びます。上の体験用チャットの「返事を見る」は練習用の機能です。</p>
-<h2>14:21　別の人が、説明を聞かずに試す</h2>
-<ol><li>「4月の請求書を7月に出すと、誰宛てになる？」と聞き、両方の違いを説明してもらいます。</li>
-<li>「まだ何が分からない？」と聞きます。経理の運用と、過去の宛名を保存しているかの両方に気づけましたか？</li>
-<li>「AskUserQuestion で赤と青から好きな色を選ばせて」と頼みます。関係のない請求書の説明が出なければ成功です。</li></ol>
-<details><summary>別の質問で試す　同時に編集したらどうなる？</summary>
-<pre>二人で同じ注文を編集したら、後から保存した人の変更で先の人の変更が消えるかもしれません。AskUserQuestion で「【判断相談】同時編集の競合をどう扱いますか？」と聞いてください。選択肢は「後勝ち」「楽観ロック」の2つ。description にはそれぞれ、現場で起きることと確認先を32字以内で書いてください。自動で決めないでください。</pre>
-<p>この場合は Claude が書いた影響と確認先を質問の上に出します。請求書の画像は出しません。説明が正しいか、実際の運用を知る人と確かめます。</p></details>
-<h2>14:24　止め方を確認して、Teams に共有</h2>
-<p>Claude で <code>/exit</code> を実行すると、MOD と教材の配信が止まります。別のフォルダから普通に起動した Claude には /invoice は登録されません。</p>
-<div class="note"><b>やり直すには</b>　クローンしたフォルダで <b>reset.bat</b> をダブルクリック。<br>1　課題だけ戻す。自作の MOD を残す。<br>2　MOD も片付けて初期状態に戻す。次回起動時に見本を作り直す。<br>0　キャンセル。<br>変更前のファイルは画面に表示された場所に退避します。</div>
-<pre>最初に答えられなかった理由：
-MOD に加えた説明：
-別の人が自分で判断できたこと：
-保留して、誰に何を確認したか：</pre>
-<details><summary>起動できないとき・事前準備</summary>
-<p>Node.js とログイン済みの Claude Code CLI を使います。CLI がない場合は上の体験用チャットで試し、経理に聞く一文をチームで書き換えましょう。実際の MOD は クローンした 20261223-mod-practice 直下の専用セッションでのみ動作します。設定を変えず、この PC のポート41223で HTML と動画を配信します。リンクが開けなければこのページ上部の教材から確認できます。</p>
-<pre>node build.mjs
-node test.mjs
-claude plugin test .session</pre></details>
-<details><summary>発展課題　完成した後に理解を確かめるクイズ</summary>
-<p>経理から「発行時の宛名を使う」と回答が来た後の練習です。<code>node start.mjs hit</code> で起動して次を依頼します。</p>
-<pre>経理の回答は「発行時の宛名を使う」です。node task/check.test.mjs で再現して、task/check.mjs だけを修正してください。再テストが全件成功したときだけ最終回答の末尾に【再発行チェック完成】と書いてください。</pre>
-<p>通常は完成時に確率1/3で技術負債・認知負債・理解負債のどれか1問を出します。hit は必ず出題、miss は必ず見送ります。</p></details>
-<script>
-const el=id=>document.getElementById(id)
-function reveal(open){
- el('guide').hidden=!open
- el('help').setAttribute('aria-expanded',String(open))
- el('help').textContent=open?'補足を閉じる':'MOD で質問の意味を確認する'
- el('reset').hidden=false
-}
-el('help').onclick=()=>{reveal(el('guide').hidden);el('guide').parentElement.scrollIntoView()}
-el('choices').onclick=e=>{
- const id=e.target.dataset.id
- if(!id)return
- const known=!el('reply').hidden
- el('reset').hidden=false
- for(const b of el('choices').children)b.setAttribute('aria-pressed',String(b===e.target))
- el('hold').hidden=id!=='hold'&&!known
- el('response').textContent=id==='hold'?'保留しました。何が分かれば答えられるでしょう？':known?
- (id==='save'?'経理の希望どおり、青葉商店のまま再発行できます。':'台帳を読み直すと青葉工業になります。経理が求めたのはどちらでしたか？'):
- (id==='live'?'今の社名を使う案です。':'発行時の社名を使う案です。')+' この時点では、経理が求める宛名が分かりません。「今は決められない」から確認できます。'
-}
-el('answer').onclick=()=>{el('reply').hidden=false;el('reply').scrollIntoView({block:'nearest'})}
-el('reset').onclick=()=>location.reload()
-async function copy(p,b){
- try{await navigator.clipboard.writeText(p.textContent);const old=b.textContent;b.textContent='コピーしました';setTimeout(()=>b.textContent=old,1200)}
- catch{const r=document.createRange();r.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Ctrl+C でコピー'}
-}
+<p>すでに新しい教材をクローンした場合は start.bat をダブルクリックします。準備が難しいときは上のブラウザ用教材で試せます。</p></details>
+<h3>1　Claude の入力欄で、補足のない質問を見る</h3>
+<p>start.bat から起動した Claude で入力します。ここでは「まだ決められない」を選びます。</p>
+<pre>/locking plain</pre>
+<h3>2　同じ質問に、比較資料を添える</h3>
+<pre>/locking</pre>
+<p>質問の上にある「3つの例を試す」を開きます。リンクを押せないときは、同じ PC で <a href="http://localhost:41223/compare.html" target="_blank">http://localhost:41223/compare.html</a> を開いてください。</p>
+<ol>
+<li><b>現状</b>　佐藤さんが保存した直後、鈴木さんの画面には何箱と書かれていますか？</li>
+<li><b>楽観的排他制御</b>　先に2人とも入力できます。鈴木さんが保存するとき、なぜ確認が必要になりますか？</li>
+<li><b>悲観的排他制御</b>　先に開いた人だけが編集できます。佐藤さんが席を外したら、誰が困りますか？</li>
+</ol>
+<p class="note">各ケースを最後まで進めて、3つの見出しにチェックが付いたら、Claude で「3つの結果を確認した」を選びます。ここで初めて方式を選びます。動画やオフライン見本だけでは確認済みになりません。</p>
+<h3>3　職場を想像して、どちらかを選ぶ</h3>
+<p>次のどちらかの職場を想像してください。答えが変わるとしたら、それはなぜでしょう？</p>
+<article><b>営業所の場合</b><p>同じ注文が重なるのは月に1回程度。外出中に注文を開いたままにする人がいます。電話を受けた人は、すぐに変更を入力したいそうです。</p>
+<b>出荷窓口の場合</b><p>毎朝、同じ注文を複数人が開きます。内容を照合して入力するのに10分かかります。短時間なら順番を待てるそうです。</p></article>
+<p>情報が足りなければ「まだ決められない」を選択できます。選んだ方式は自動で実装しません。</p>
+<h3>4　チームの職場に合わせて MOD を改造する</h3>
+<pre>mod/coach.js の guide にある説明を変更してください。注文を開いたまま外出する人がいる営業所向けです。2人目がいつ待つか、誰が再確認するかを、IT用語を使わず短く説明してください。最後に、判断するために現場へ確認したい質問を一つ入れてください。1文は28字以内。元の質問、資料へのリンク、確認してから回答する流れは残し、ほかのファイルや設定は変更しないでください。</pre>
+<p>変更後に /exit で終了し、start.bat から起動し直します。</p>
+<h2>交代して3分　別の人が試す</h2>
+<p>操作を交代して /locking を試します。今度は説明を聞かずに、待つのは誰か、入力をやり直すのは誰かを話せるか確認します。</p>
+<h2>最後の4分　終了して Teams に共有</h2>
+<pre>想定した職場：
+選んだ方式、または保留した理由：
+どの説明で違いが分かったか：
+実装前に担当者に確認したいこと：</pre>
+<p>Claude で /exit を実行します。やり直す場合は reset.bat の 1 で自作 MOD を残すか、2 で MOD も退避して初期状態に戻します。0 でキャンセルできます。</p>
+<details><summary>発展課題　古い画面からの上書きをテストする</summary>
+<p>ここからは楽観方式を選んだ場合の例です。最初は古い画面の更新が成功してしまい、テストが失敗します。</p>
+<pre>node task/check.test.mjs の失敗を確認し、task/check.mjs だけに注文の版番号を使う楽観的排他制御を実装してください。書き込み時に同じ版の注文だけを更新し、古い版なら false を返します。テストがすべて通った場合だけ最終回答の末尾に【上書き防止完成】と書いてください。</pre>
+<p>通常は完成時に確率1/3で理解を確かめるクイズを出します。</p></details>
+</main><script>
+const answers=['2人とも編集できます。保存時に先に誰かが変更していたら、最新の内容を確認します。','先に開いた人が編集を終えるまで、もう1人は編集を始められません。','そのまま保留できます。まず、2人の画面に何が起きるか見てみましょう。']
+document.querySelectorAll('#choices button').forEach((b,i)=>b.onclick=()=>document.getElementById('response').textContent=answers[i])
 for(const p of document.querySelectorAll('pre')){
- const b=document.createElement('button');b.textContent='コピー';b.onclick=()=>copy(p,b);p.after(b)
+ const b=document.createElement('button');b.textContent='コピー';p.after(b)
+ b.onclick=async()=>{try{await navigator.clipboard.writeText(p.textContent);b.textContent='コピーしました';setTimeout(()=>b.textContent='コピー',1300)}
+ catch{const r=document.createRange();r.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Ctrl+C でコピー'}}
 }
-el('again').onclick=()=>copy(el('question'),el('again'))
 </script></html>
