@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>「楽観？ 悲観？」と聞かれても｜Claude MOD 実習</title>
+<title>質問に合わせて説明を作る｜Claude MOD 実習</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f8f6ee;color:#193432;font:17px/1.75 "Yu Gothic UI",Meiryo,sans-serif}
 header{background:#123f39;color:#fffdf5}main,header>div{max-width:940px;margin:auto;padding:26px 30px}
@@ -11,63 +11,29 @@ img,video{max-width:100%;display:block}pre{white-space:pre-wrap;overflow-wrap:an
 li{margin:6px 0}
 @media(max-width:600px){body{font-size:16px}main,header>div,article,details{padding:15px}button{max-width:100%}}
 </style>
-<header><div><b>20分　チーム実習　／　Claude の MOD を作ろう</b>
-<h1>「楽観ですか、悲観ですか？」と聞かれても</h1>
-<p>「2人で同じ注文を直すと、先に直した内容が消えてしまいます。なんとかしてください」と Claude に頼みました。</p></div></header>
-<main><article>
-<b>Claude からの質問　／　体験用チャット</b>
-<h2 style="margin-top:8px">注文編集の排他制御は、どちらで実装しますか？</h2>
-<div id="choices"><button>楽観的排他制御</button><button>悲観的排他制御</button><button>まだ決められない</button></div>
-<p id="response" aria-live="polite">今の質問だけで、明日から担当者の仕事がどう変わるか説明できますか？</p>
-<a href="task/compare.html" target="_blank">ブラウザだけで3つのケースを試す ↗</a>　<a href="task/choices.mp4" target="_blank">動画で見る（48秒）↗</a>
-</article>
-<p><time>最初の3分</time>　専門用語を知らなくても、自分の職場で困ることなら答えられます。まず「どんな場面を見せてもらえば決められるか」をチームで話しましょう。</p>
-<h2>次の10分　MOD を使って、回答する前に体験する</h2>
-<p>営業の佐藤さんは注文を10箱から12箱に直します。配送担当の鈴木さんは同じ注文を開き、配送時間だけを午後に変えます。最終的に「12箱・午後」になるでしょうか？</p>
-<details><summary>初回の準備　チームで1台</summary>
-<p>Git、Node.js 24、ログイン済みの Claude Code CLI を使います。PowerShell で保存先を開いて実行してください。</p>
-<pre>git clone https://github.com/rmahara/20261223-mod-practice.git
-Set-Location 20261223-mod-practice
-.\start.bat</pre>
-<p>すでに新しい教材をクローンした場合は start.bat をダブルクリックします。準備が難しいときは上のブラウザ用教材で試せます。</p></details>
-<h3>1　Claude の入力欄で、補足のない質問を見る</h3>
-<p>start.bat から起動した Claude で入力します。ここでは「まだ決められない」を選びます。</p>
-<pre>/locking plain</pre>
-<h3>2　同じ質問に、比較資料を添える</h3>
-<pre>/locking</pre>
-<p>質問の上にある「3つの例を試す」を開きます。リンクを押せないときは、同じ PC で <a href="http://localhost:41223/compare.html" target="_blank">http://localhost:41223/compare.html</a> を開いてください。</p>
-<ol>
-<li><b>現状</b>　佐藤さんが保存した直後、鈴木さんの画面には何箱と書かれていますか？</li>
-<li><b>楽観的排他制御</b>　先に2人とも入力できます。鈴木さんが保存するとき、なぜ確認が必要になりますか？</li>
-<li><b>悲観的排他制御</b>　先に開いた人だけが編集できます。佐藤さんが席を外したら、誰が困りますか？</li>
-</ol>
-<p class="note">各ケースを最後まで進めて、3つの見出しにチェックが付いたら、Claude で「3つの結果を確認した」を選びます。ここで初めて方式を選びます。動画やオフライン見本だけでは確認済みになりません。</p>
-<h3>3　職場を想像して、どちらかを選ぶ</h3>
-<p>次のどちらかの職場を想像してください。答えが変わるとしたら、それはなぜでしょう？</p>
-<article><b>営業所の場合</b><p>同じ注文が重なるのは月に1回程度。外出中に注文を開いたままにする人がいます。電話を受けた人は、すぐに変更を入力したいそうです。</p>
-<b>出荷窓口の場合</b><p>毎朝、同じ注文を複数人が開きます。内容を照合して入力するのに10分かかります。短時間なら順番を待てるそうです。</p></article>
-<p>情報が足りなければ「まだ決められない」を選択できます。選んだ方式は自動で実装しません。</p>
-<h3>4　チームの職場に合わせて MOD を改造する</h3>
-<pre>mod/coach.js の guide にある説明を変更してください。注文を開いたまま外出する人がいる営業所向けです。2人目がいつ待つか、誰が再確認するかを、IT用語を使わず短く説明してください。最後に、判断するために現場へ確認したい質問を一つ入れてください。1文は28字以内。元の質問、資料へのリンク、確認してから回答する流れは残し、ほかのファイルや設定は変更しないでください。</pre>
-<p>変更後に /exit で終了し、start.bat から起動し直します。</p>
-<h2>交代して3分　別の人が試す</h2>
-<p>操作を交代して /locking を試します。今度は説明を聞かずに、待つのは誰か、入力をやり直すのは誰かを話せるか確認します。</p>
-<h2>最後の4分　終了して Teams に共有</h2>
-<pre>想定した職場：
-選んだ方式、または保留した理由：
-どの説明で違いが分かったか：
-実装前に担当者に確認したいこと：</pre>
-<p>Claude で /exit を実行します。やり直す場合は reset.bat の 1 で自作 MOD を残すか、2 で MOD も退避して初期状態に戻します。0 でキャンセルできます。</p>
-<details><summary>発展課題　古い画面からの上書きをテストする</summary>
-<p>ここからは楽観方式を選んだ場合の例です。最初は古い画面の更新が成功してしまい、テストが失敗します。</p>
-<pre>node task/check.test.mjs の失敗を確認し、task/check.mjs だけに注文の版番号を使う楽観的排他制御を実装してください。書き込み時に同じ版の注文だけを更新し、古い版なら false を返します。テストがすべて通った場合だけ最終回答の末尾に【上書き防止完成】と書いてください。</pre>
-<p>通常は完成時に確率1/3で理解を確かめるクイズを出します。</p></details>
-</main><script>
-const answers=['2人とも編集できます。保存時に先に誰かが変更していたら、最新の内容を確認します。','先に開いた人が編集を終えるまで、もう1人は編集を始められません。','そのまま保留できます。まず、2人の画面に何が起きるか見てみましょう。']
-document.querySelectorAll('#choices button').forEach((b,i)=>b.onclick=()=>document.getElementById('response').textContent=answers[i])
-for(const p of document.querySelectorAll('pre')){
- const b=document.createElement('button');b.textContent='コピー';p.after(b)
- b.onclick=async()=>{try{await navigator.clipboard.writeText(p.textContent);b.textContent='コピーしました';setTimeout(()=>b.textContent='コピー',1300)}
- catch{const r=document.createRange();r.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Ctrl+C でコピー'}}
-}
-</script></html>
+<header><div><b>20分　／　Claude Code の MOD を作ろう</b>
+<h1>その質問、何を決めればいいの？</h1>
+<p>質問のたびに、Claude に同じ場面で選択肢を比べてもらいます。</p></div></header>
+<main><article><b>最初の3分　講師のデモ</b>
+<h2>「楽観的排他制御」と「悲観的排他制御」、どちらにしますか？</h2>
+<p>営業が注文数量を変えました。配送担当が古い画面で配達時間を保存すると、数量まで元に戻りました。修正を頼んだら、Claude からこの質問が来ました。</p>
+<p>このまま選べますか？　どちらにすると、誰の仕事がどう変わるでしょうか。</p>
+<ol><li><a href="https://github.com/rmahara/20261223-mod-practice">専用リポジトリ</a>をクローンし、<b>start.bat</b> を開く。</li>
+<li><code>/locking plain</code> で質問だけを体験。迷ったら自由入力で「分からない」と答える。</li>
+<li><code>/locking</code> で数秒待ち、<b>今回の質問の比較資料を開く</b>。Claude が今作った例を読んで、元の質問に進むか保留する。</li></ol>
+</article><article><b>次の10分　グループワーク</b>
+<h2>質問が変わっても役立つ説明を作ろう</h2>
+<p>AskUserQuestion が呼ばれる → Claude が質問と選択肢を読む → 具体例と比較表を作る → 人が判断する</p>
+<p>チームで <b>mod/coach.js</b> の冒頭にある instruction を改善します。Claude に頼むときの例です。</p>
+<pre>mod/coach.js の説明生成の指示だけを変えてください。
+初めてこの仕事をする人に向けて、同じ人・同じ状況から始め、選択によってその後に起きる違いを時間順に示してください。
+どちらがよいか判断が逆になる条件も書いてください。
+特定の題材に限定せず、JSON の形式は維持してください。</pre>
+<p><code>/exit</code> で終了し、start.bat で再起動。<code>/locking csv</code> を実行して、文字コードに詳しくない人でも選ぶ目安が分かるか確認します。</p></article>
+<article><b>次の3分　操作を交代</b><h2>自分たちの質問で試そう</h2>
+<p>普段のチャットに次のように入力します。質問と選択肢は自由に変えてください。</p>
+<pre>AskUserQuestion で「イベントの出欠をどう集めますか？」と、匿名アンケートと記名フォームの2択で質問してください。回答を受け取ったら終了してください。</pre>
+<p>例に出てくる条件は本当に現場に当てはまりますか？　判断に必要な情報が足りなければ保留できます。</p></article>
+<article><b>最後の4分　グループで共有</b><h2>何が分かったから、選べた？</h2>
+<p>質問、改善した指示、判断の決め手や保留した理由を Teams に残しましょう。</p></article>
+<p class="note">質問ごとに Claude の利用量が増えます。資料はこの PC で起動中のみ閲覧できます。やり直すときは /exit の後に reset.bat を開き、1 で MOD を残すか、2 で MOD も退避して初期化します。</p></main></html>

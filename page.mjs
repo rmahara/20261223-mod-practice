@@ -1,0 +1,6 @@
+const h=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+export function render(docs){
+ return `<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>選択肢を比べる</title>
+<style>body{background:#f4f5f2;color:#182e38;font:17px/1.7 system-ui;margin:auto;max-width:1000px;padding:4vw;overflow-wrap:anywhere}article{margin-bottom:4em}header,b{color:#10645a}h1{font-size:clamp(24px,4vw,36px);line-height:1.4}h2{font-size:21px;margin:0}aside,section,footer{padding:20px;border-radius:12px;background:white}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px;margin:18px 0}section{border-top:5px solid #167668}section:nth-child(even){border-color:#516fa2}p{padding:14px;background:#eff4f5}footer{background:#143d43;color:white}small{color:#536773}</style>
+${docs.map((d,i)=>`<article><header>質問 ${i+1} / ${docs.length}　${h(d.question)}</header><h1>${h(d.meaning)}</h1><aside><b>例えば、こんな場面</b><br>${h(d.scene)}</aside><main>${d.options.map((o,j)=>`<section><h2>${j+1}　${h(o.label)}</h2>${h(o.term)}<p>↓　${h(o.effect)}</p><b>選ぶ目安と注意点</b><br>${h(o.tradeoff)}</section>`).join('')}</main><footer>判断する前に　${h(d.check)}</footer></article>`).join('')}<small>Claude が生成した説明です。例は仮定です。実際の条件を確認し、Claude Code に戻って回答してください。</small></html>`
+}

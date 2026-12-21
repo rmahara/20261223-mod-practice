@@ -1,4 +1,5 @@
 import {readFileSync,writeFileSync,mkdirSync,realpathSync,existsSync,copyFileSync,constants,lstatSync} from 'node:fs'
+import {randomUUID} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
@@ -13,7 +14,7 @@ for(const dir of [join(root,'mod'),out,join(out,'.claude-plugin'),join(out,'hook
   mkdirSync(dir,{recursive:true})
   if(realpathSync(dir)!==dir) throw Error('作成先が異なります')
 }
-if(existsSync('mod/coach.js')&&readFileSync('mod/coach.js','utf8').includes("command:'invoice'")) throw Error('前の課題の MOD が残っています。reset.bat の 2 で退避してください。')
+if(existsSync('mod/coach.js')&&!readFileSync('mod/coach.js','utf8').includes('model.complete')) throw Error('前の課題の MOD が残っています。reset.bat の 2 で退避してください。')
 if(!existsSync('mod/coach.js'))copyFileSync('coach.js','mod/coach.js',constants.COPYFILE_EXCL)
 if(realpathSync('mod/coach.js')!==join(root,'mod','coach.js'))throw Error('MOD の参照先が異なります')
 function write(file,data){
@@ -22,11 +23,11 @@ function write(file,data){
   if(stat&&(!stat.isFile()||stat.nlink!==1))throw Error('生成先を確認してください')
   writeFileSync(path,data)
 }
-write('review.txt','pending')
+
 const json=(file,data)=>write(file,JSON.stringify(data,null,2))
-json('.claude-plugin/plugin.json',{name:'decision-guide',version:'2.0.0',description:'業務の判断を助ける質問ガイド'})
+json('.claude-plugin/plugin.json',{name:'decision-guide',version:'3.0.0',description:'業務の判断を助ける質問ガイド'})
 json('hooks/hooks.json',{modules:['./register.js']})
-const config={root,mode,url:'http://localhost:41223',png:readFileSync('task/choices.png','base64')}
+export const config={root,mode,url:'http://127.0.0.1:41223',token:randomUUID()}
 write('guide.test.ts',readFileSync('guide.test.ts','utf8').replaceAll('ROOT_PATH',()=>JSON.stringify(root)))
 write('hooks/register.js','const lab = '+JSON.stringify(config)+'\n'+readFileSync('mod/coach.js','utf8'))
 console.log('decision-guide / '+mode+' / '+root)
