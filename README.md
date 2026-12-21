@@ -6,8 +6,8 @@ Claude Code の AskUserQuestion に合わせて Claude Haiku が日本語の比�
 
 Windows、Git、Node.js 24、ローカル MOD が使えるログイン済みの Claude Code CLI を用意します。追加パッケージは不要です。
 
-    git clone https://github.com/rmahara/20261223-mod-practice.git
-    Set-Location 20261223-mod-practice
+    git clone https://github.com/rmahara/03-20261223-mod-practice.git
+    Set-Location 03-20261223-mod-practice
     .\start.bat
 
 旧版で作業した場合は別のフォルダへ新しくクローンしてください。[参加者用の進行資料](index.html)をブラウザで開きます。

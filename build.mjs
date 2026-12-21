@@ -6,7 +6,7 @@ import {join} from 'node:path'
 const root=realpathSync(fileURLToPath(new URL('.',import.meta.url)))
 const gitRoot=execFileSync('git',['rev-parse','--show-toplevel'],{encoding:'utf8'}).trim()
 if(realpathSync('.')!==root || realpathSync(gitRoot)!==root)
-  throw Error('20261223-mod-practice を git clone し、その直下で実行してください')
+  throw Error('03-20261223-mod-practice を git clone し、その直下で実行してください')
 const mode=process.argv[2]??'normal'
 if(!['normal','hit','miss'].includes(mode)) throw Error('normal / hit / miss')
 const out=join(root,'.session')
