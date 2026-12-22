@@ -1,0 +1,6 @@
+{
+  "name": "ask-guide",
+  "version": "0.1.0",
+  "description": "Claude が選択肢で質問してきたとき、ボタン1つで質問と各選択肢を図入りの HTML にまとめ、ブラウザで開く",
+  "types": "./types/index.d.ts"
+}

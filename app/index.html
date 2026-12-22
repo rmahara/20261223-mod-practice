@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>注文アプリ</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1100px;padding:24px;font:17px/1.7 "BIZ UDPGothic",Meiryo,sans-serif;color:#1c1c1c;background:#fff}
+h1{font-size:28px;margin:0}
+.desks{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:20px 0}
+.desk{border:2px solid #1c1c1c;border-radius:10px;padding:18px 22px}
+h2{font-size:21px;margin:0 0 10px}
+label{display:block;margin:10px 0}
+input,select,button{font:inherit;padding:6px 12px}
+input{width:7em}
+button{cursor:pointer;border:1px solid #1c1c1c;border-radius:6px;background:#fff;margin-right:8px}
+button.save{background:#1c1c1c;color:#fff}
+button:disabled,input:disabled,select:disabled{opacity:.4;cursor:default}
+.message{min-height:1.7em;margin:10px 0 0}
+.saved{background:#ececec;border-radius:10px;padding:14px 22px}
+.saved b{font-size:26px;margin-right:1em}
+</style>
+<h1>注文アプリ</h1>
+<p>注文番号 42　山田工務店</p>
+<div class="desks">
+  <form class="desk" data-name="営業"><h2>営業の画面</h2></form>
+  <form class="desk" data-name="配送"><h2>配送の画面</h2></form>
+</div>
+<div class="saved">いま保存されている注文<br><b id="quantity"></b><b id="delivery"></b><button id="reset" type="button">最初に戻す</button></div>
+<script>
+const post = (url, data = {}) => fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)})
+async function showSaved() {
+  const order = await (await fetch('/order')).json()
+  document.getElementById('quantity').textContent = '数量 ' + order.quantity + ' 個'
+  document.getElementById('delivery').textContent = '配送 ' + order.delivery
+}
+const desks = [...document.querySelectorAll('.desk')].map(form => {
+  form.insertAdjacentHTML('beforeend', `
+    <button type="button" class="open">注文を開く</button>
+    <label>数量　<input name="quantity" type="number" min="1" required> 個</label>
+    <label>配送　<select name="delivery"><option>午前</option><option>午後</option></select></label>
+    <button class="save">保存する</button>
+    <p class="message" role="status"></p>`)
+  const {quantity, delivery} = form.elements
+  const message = form.querySelector('.message')
+  const setOpen = isOpen => { for (const field of [quantity, delivery, form.querySelector('.save')]) field.disabled = !isOpen }
+  const close = text => { form.reset(); setOpen(false); message.textContent = text }
+  form.querySelector('.open').onclick = async () => {
+    const order = await (await fetch('/order')).json()
+    quantity.value = order.quantity
+    delivery.value = order.delivery
+    setOpen(true)
+    message.textContent = '注文を開きました。'
+  }
+  form.onsubmit = async event => {
+    event.preventDefault()
+    const response = await post('/order', {quantity: Number(quantity.value), delivery: delivery.value})
+    const result = await response.json()
+    message.textContent = response.ok ? '保存しました。' : result.error
+    await showSaved()
+  }
+  close('「注文を開く」を押してください。')
+  return {close}
+})
+document.getElementById('reset').onclick = async () => {
+  await post('/reset')
+  for (const desk of desks) desk.close('「注文を開く」を押してください。')
+  await showSaved()
+}
+showSaved()
+</script>
+</html>
